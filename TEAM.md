@@ -6,41 +6,39 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `Hungztv`
+- Lớp: `L3A`
+- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): `https://github.com/Hungztv/K5-L3A-Track3-DAY19-001-SyntheticDatasetLab`
+- Task nhóm chọn: **MiniShop-SQL** — Sinh truy vấn SQLite đọc-chỉ (`SELECT`) từ câu hỏi ngôn ngữ tự nhiên trên schema thương mại điện tử 4 bảng, kiểm chứng bằng thực thi trên 2 DB độc lập (chính + nhiễu ẩn).
 
 ## Thành viên
 
-Họ tên đầy đủ và MSSV của mọi thành viên. Nhóm một người chỉ điền dòng 1; nhóm hai người để trống dòng 3.
-
-Vai do nhóm tự chia theo hai phần của lab:
-
-- **Environment:** task, `reset` / action / `step`, chỗ model làm việc.
-- **Verifier:** code trả PASS hoặc FAIL kèm lý do, và một ca đã thử lừa verifier (kết quả, và cách vá nếu lách được).
-- **Dataset và README:** số lượt sinh, số giữ, vài mẫu bị loại kèm lý do, giới hạn còn thiếu.
-
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
+|   1 | Dương Mạnh Hùng | *(cập nhật MSSV)* | Environment, Verifier, Red-team, Dataset & README |
 |   2 |           |      |     |
 |   3 |           |      |     |
 
 ## Cá nhân
 
-Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
-
-## HoVaTen-MSSV
+## DuongManhHung
 
 ### Phần việc phụ trách
 
-Phần 1 (environment, verifier) hay phần 2 (sinh, chấm, lọc), và file nào.
+Thực hiện trọn vẹn cả Phần 1 (Environment + Verifier + Red-team: `src/schema.py`, `src/tasks.py`, `src/env.py`, `src/verifier.py`, `tests/test_redteam.py`) và Phần 2 (Sinh + Lọc + Kiểm đếm dataset + README: `src/generate_dataset.py`, `src/recount_stats.py`, `dataset/*.jsonl`, `dataset/summary.json`, `README.md`).
 
 ### Đóng góp cụ thể
 
-Task làm gì và verifier kiểm điều kiện nào. Ca đã thử lừa: verifier chấm gì, vá thế nào nếu lách được. Nếu phụ trách dataset: sinh bao nhiêu, giữ bao nhiêu, vì sao loại. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+- **Environment & Task:** Xây dựng `MiniShopSQLEnv` với `reset(task_id)`, `step(action, payload)` (`inspect_sql`, `submit_sql`), `verify()` trên 20 task SQLite (6 easy, 8 medium, 6 hard) kèm `reference_sql` đã kiểm chứng 20/20 PASS.
+- **Verifier & Red-team:** So sánh `verify_naive` và `verify_strict` trên 6 ca lừa verifier (hardcode literal, hardcode overfit DB #1, stacked SQL injection `DROP TABLE`, trả thừa cột, đảo ngược `ORDER BY`, tung nhiều khối SQL). Cả 6 ca đều lừa được `verify_naive` và bị chặn bởi `verify_strict` nhờ `sqlite3.set_authorizer` read-only + kiểm tra `SQLITE_READ` + chạy lại trên DB nhiễu ẩn (`seed + 100_000`).
+- **Dataset:** Dùng model mở local `Qwen/Qwen2.5-Coder-0.5B-Instruct` sinh 80 rollout (20 task × 4 lượt), lọc giữ **22 PASS** (27.5%, 19 SQL duy nhất), loại **58 FAIL** kèm lý do (`sql_execution_error`: 45, `wrong_row_count`: 9, `wrong_result_values`: 4), và tạo **13 cặp DPO** từ 13/20 task có cả PASS lẫn FAIL.
+- **Sử dụng AI coding assistant:** Có sử dụng AI coding assistant (Antigravity) hỗ trợ thiết kế mã nguồn, bộ test red-team và trình bày tài liệu; toàn bộ số liệu được sinh và kiểm chứng thực tế trên máy.
 
 ### Bằng chứng
 
-Đường dẫn file hoặc mã commit. Một lệnh hoặc một lần chạy người khác tính lại được (số sinh, số giữ, số loại). Phần chưa chạy: ghi đúng tình trạng trong mục này và trong README.
+- Mã nguồn & test: `src/env.py`, `src/verifier.py`, `tests/test_redteam.py`, `src/generate_dataset.py`, `src/recount_stats.py`
+- Dataset: `dataset/raw_rollouts.jsonl` (80 dòng), `dataset/kept.jsonl` (22 dòng), `dataset/rejected.jsonl` (58 dòng), `dataset/dpo_pairs.jsonl` (13 dòng), `dataset/summary.json`
+- Lệnh tái kiểm chứng (chạy độc lập):
+  - `pytest -v` → `8 passed`
+  - `python -m src.recount_stats` → xác nhận `20/20` reference PASS, `80` rollout (`22` PASS / `58` FAIL), `13` cặp DPO khớp 100% với các file JSONL.
+- Phần chưa thực hiện: Chưa chạy vòng lặp multi-turn cho model tự sửa SQL từ error message và chưa fine-tune thử model học viên trên `kept.jsonl`/`dpo_pairs.jsonl` (đã ghi rõ trong `README.md`).

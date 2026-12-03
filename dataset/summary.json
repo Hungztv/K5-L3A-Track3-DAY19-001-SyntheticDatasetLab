@@ -1,0 +1,66 @@
+{
+  "model_id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "num_tasks": 20,
+  "reference_solutions_passed": 20,
+  "total_rollouts": 80,
+  "kept_pass_rollouts": 22,
+  "kept_unique_sql_rollouts": 19,
+  "rejected_fail_rollouts": 58,
+  "overall_pass_rate": 0.275,
+  "sft_covered_tasks": 14,
+  "mixed_pass_and_fail_tasks": 13,
+  "all_pass_tasks": 1,
+  "all_fail_tasks": 6,
+  "dpo_pairs": 13,
+  "by_difficulty": {
+    "easy": {
+      "pass": 9,
+      "fail": 15,
+      "total": 24,
+      "pass_rate": 0.375
+    },
+    "medium": {
+      "pass": 7,
+      "fail": 25,
+      "total": 32,
+      "pass_rate": 0.2188
+    },
+    "hard": {
+      "pass": 6,
+      "fail": 18,
+      "total": 24,
+      "pass_rate": 0.25
+    }
+  },
+  "failure_reasons": {
+    "sql_execution_error": 45,
+    "wrong_row_count": 9,
+    "wrong_result_values": 4
+  },
+  "mixed_task_ids": [
+    "T02",
+    "T03",
+    "T06",
+    "T07",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T15",
+    "T16",
+    "T17",
+    "T19",
+    "T20"
+  ],
+  "all_pass_task_ids": [
+    "T01"
+  ],
+  "all_fail_task_ids": [
+    "T04",
+    "T05",
+    "T08",
+    "T13",
+    "T14",
+    "T18"
+  ]
+}
