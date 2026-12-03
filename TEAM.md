@@ -15,13 +15,13 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 | Dương Mạnh Hùng | *(cập nhật MSSV)* | Environment, Verifier, Red-team, Dataset & README |
+|   1 | Dương Mạnh Hùng | 2A202603431 | Environment, Verifier, Red-team, Dataset & README |
 |   2 |           |      |     |
 |   3 |           |      |     |
 
 ## Cá nhân
 
-## DuongManhHung
+## DuongManhHung-2A202603431
 
 ### Phần việc phụ trách
 
